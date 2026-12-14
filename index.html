@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#142238"><meta name="description" content="박자, 시간간격, 운동, 호흡을 위한 간편 타이머">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>간편 리듬 트레이너</title>
+<style>
+:root{color-scheme:dark;--bg:#101827;--panel:#1b2940;--muted:#a9b7ca;--text:#f5f7fb;--accent:#52d6a1;--orange:#ffbd59}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101827,#17263b);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;min-height:100vh}
+main{max-width:540px;margin:auto;padding:18px 15px 32px}h1{font-size:24px;margin:5px 0 3px}.sub{color:var(--muted);font-size:12px;margin-bottom:14px}
+.card{background:var(--panel);border:1px solid #2c3b54;border-radius:16px;padding:15px;margin:11px 0}
+.label{font-size:13px;color:var(--muted);margin-bottom:9px;font-weight:700}
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.tabs button{border:1px solid #40516a;border-radius:10px;padding:12px 5px;background:#111c2d;color:var(--muted);font-weight:750}.tabs button.active{background:var(--accent);color:#10251f;border-color:var(--accent)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:9px}select,input[type=number]{background:#101b2c;color:var(--text);border:1px solid #40516a;border-radius:10px;padding:10px;font-size:15px}select{width:100%}
+.big{font-size:45px;font-weight:850;text-align:center;letter-spacing:-2px;margin:7px 0 0}.unit{text-align:center;color:var(--muted);font-size:12px}
+input[type=range]{width:100%;accent-color:var(--accent);margin:12px 0}
+.btn{border:1px solid #40516a;background:#111c2d;color:var(--text);border-radius:10px;padding:10px;font-weight:700}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}.grid3 button{font-size:12px}
+.controls{display:flex;gap:9px;margin:15px 0}.controls button{border:0;border-radius:13px;padding:16px 8px;font-size:17px;font-weight:850;flex:1}#start{background:var(--accent);color:#10251f}#stop{background:#35445b;color:white}
+.pulse{height:17px;width:17px;border-radius:50%;background:#52627a;margin:13px auto;transition:.07s}.pulse.on{background:var(--orange);box-shadow:0 0 24px var(--orange);transform:scale(1.55)}
+.hidden{display:none!important}.toggle{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:14px}.toggle input{width:20px;height:20px;accent-color:var(--accent)}
+.status{text-align:center;color:var(--muted);font-size:13px;min-height:20px}.note{font-size:11px;color:#91a0b5;line-height:1.5;margin-top:8px}
+.phase{text-align:center;font-size:22px;font-weight:800;margin:12px 0 2px}.phaseTime{text-align:center;color:var(--accent);font-size:42px;font-weight:850}
+hr{border:0;border-top:1px solid #34445c;margin:12px 0}footer{text-align:center;color:#8291a7;font-size:11px;margin-top:18px}
+</style></head><body><main>
+<h1>🎵 간편 리듬 트레이너</h1><div class="sub">박자 · 간격 알림 · 운동 타이머 · 호흡 훈련</div>
+<section class="card"><div class="label">사용 모드 선택</div><div class="tabs">
+<button id="tabBeat" class="active">🎼 일반 박자</button><button id="tabInterval">⏱ 시간 간격</button>
+<button id="tabWorkout">💪 운동·휴식</button><button id="tabBreath">🌿 호흡 훈련</button></div></section>
+
+<section class="card" id="beatPanel">
+<div class="row"><div class="label">박자</div><select id="meter" style="max-width:130px"><option value="2">2/4 박자</option><option value="3">3/4 박자</option><option value="4" selected>4/4 박자</option><option value="6">6/8 박자</option></select></div>
+<div class="big" id="bpmText">60</div><div class="unit">BPM · 분당 박자 수</div><input id="bpm" type="range" min="20" max="240" value="60">
+<div class="row"><button class="btn" id="bpmMinus">− 5</button><span class="unit">느리게 ↔ 빠르게</span><button class="btn" id="bpmPlus">＋ 5</button></div></section>
+
+<section class="card hidden" id="intervalPanel"><div class="label">몇 초마다 한 번 울릴까요?</div>
+<div class="big"><span id="secText">10</span><span style="font-size:19px">초</span></div><input id="seconds" type="range" min="1" max="60" value="10">
+<div class="grid3"><button class="btn" data-s="1">1초</button><button class="btn" data-s="5">5초</button><button class="btn" data-s="10">10초</button><button class="btn" data-s="20">20초</button><button class="btn" data-s="30">30초</button><button class="btn" data-s="60">1분</button></div>
+<div class="row" style="margin-top:11px"><span class="unit">직접 입력 (초, 최대 60분)</span><input id="customSeconds" type="number" min="1" max="3600" value="10" style="width:105px"></div></section>
+
+<section class="card hidden" id="workoutPanel"><div class="label">운동과 휴식 시간을 설정하세요</div>
+<div class="row"><span>운동 (초)</span><input id="workSec" type="number" min="1" max="3600" value="30" style="width:105px"></div>
+<div class="row" style="margin-top:10px"><span>휴식 (초)</span><input id="restSec" type="number" min="0" max="3600" value="15" style="width:105px"></div>
+<div class="row" style="margin-top:10px"><span>반복 세트</span><select id="sets" style="max-width:130px"><option>3</option><option selected>5</option><option>8</option><option>10</option><option>무한</option></select></div>
+<div class="grid3"><button class="btn" data-work="20" data-rest="10">타바타 20/10</button><button class="btn" data-work="30" data-rest="15">30초/15초</button><button class="btn" data-work="45" data-rest="15">45초/15초</button></div>
+<div class="note">운동 시작과 휴식 시작 때 소리와 진동으로 알려줍니다. 휴식 0초도 설정할 수 있습니다.</div></section>
+
+<section class="card hidden" id="breathPanel"><div class="label">호흡 단계별 시간을 설정하세요</div>
+<div class="row"><span>들이마시기 (초)</span><input id="inhale" type="number" min="1" max="60" value="4" style="width:90px"></div>
+<div class="row" style="margin-top:9px"><span>멈추기 (초)</span><input id="hold" type="number" min="0" max="60" value="2" style="width:90px"></div>
+<div class="row" style="margin-top:9px"><span>내쉬기 (초)</span><input id="exhale" type="number" min="1" max="60" value="6" style="width:90px"></div>
+<div class="row" style="margin-top:9px"><span>내쉰 뒤 멈춤 (초)</span><input id="pause" type="number" min="0" max="60" value="0" style="width:90px"></div>
+<div class="row" style="margin-top:9px"><span>반복 횟수</span><select id="breathCycles" style="max-width:130px"><option>5</option><option selected>10</option><option>20</option><option>무한</option></select></div>
+<div class="note">호흡은 편안한 범위에서 진행하세요. 어지럽거나 불편하면 즉시 멈추세요. 숨을 억지로 참을 필요는 없습니다.</div></section>
+
+<section class="card"><div class="label">알림 소리와 감각</div>
+<select id="tone"><option value="bright">① 짧고 경쾌한 소리</option><option value="wood">② 나무를 두드리는 소리</option><option value="deep">③ 둔탁하고 낮은 소리</option></select>
+<div class="label" style="margin-top:13px">소리 크기</div><input id="volume" type="range" min="0" max="100" value="65">
+<div class="toggle"><span>진동 함께 사용</span><input id="vibration" type="checkbox"></div><div class="toggle"><span>화면 깜빡임</span><input id="flash" type="checkbox" checked></div></section>
+
+<section class="card"><div class="label">자동 종료 (일반 박자·시간 간격용)</div><select id="duration"><option value="0">사용 안 함</option><option value="1">1분</option><option value="5">5분</option><option value="10">10분</option><option value="20">20분</option><option value="30">30분</option><option value="60">60분</option></select>
+<div class="note">모든 설정은 이 휴대폰 브라우저에 자동 저장됩니다.</div></section>
+
+<div class="controls"><button id="start">▶ 시작</button><button id="stop">■ 정지</button></div>
+<div class="status" id="status">준비됨</div><div class="phase hidden" id="phase"></div><div class="phaseTime hidden" id="phaseTime"></div><div class="pulse" id="pulse"></div>
+<footer>설치 후에도 기기 절전 정책에 따라 백그라운드 재생이 멈출 수 있습니다. 안정적인 사용을 위해 화면을 켜 두세요.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);let mode='beat',running=false,ctx=null,job=null,deadline=0,remaining=0,beat=0,phaseIndex=0,cycle=0,phaseEnd=0,wake=null;
+const panels={beat:'beatPanel',interval:'intervalPanel',workout:'workoutPanel',breath:'breathPanel'};
+function setMode(m){stop();mode=m;Object.keys(panels).forEach(k=>$(panels[k]).classList.toggle('hidden',k!==m));['Beat','Interval','Workout','Breath'].forEach((n,i)=>$('tab'+n).classList.toggle('active',['beat','interval','workout','breath'][i]===m));save()}
+$('tabBeat').onclick=()=>setMode('beat');$('tabInterval').onclick=()=>setMode('interval');$('tabWorkout').onclick=()=>setMode('workout');$('tabBreath').onclick=()=>setMode('breath');
+function get(id){return Math.max(0,+$(id).value||0)}function save(){let o={mode};document.querySelectorAll('input,select').forEach(e=>{if(e.id)o[e.id]=e.type==='checkbox'?e.checked:e.value});try{localStorage.setItem('easyMetro',JSON.stringify(o))}catch(e){}}
+function restore(){try{let o=JSON.parse(localStorage.getItem('easyMetro'));if(o){Object.keys(o).forEach(k=>{if(k==='mode')return;let e=$(k);if(e){if(e.type==='checkbox')e.checked=o[k];else e.value=o[k]}});mode=o.mode||'beat'}}catch(e){}setModeUI();update()}
+function setModeUI(){Object.keys(panels).forEach(k=>$(panels[k]).classList.toggle('hidden',k!==mode));['Beat','Interval','Workout','Breath'].forEach((n,i)=>$('tab'+n).classList.toggle('active',['beat','interval','workout','breath'][i]===mode))}
+function update(){$('bpmText').textContent=$('bpm').value;$('secText').textContent=$('customSeconds').value}
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('change',()=>{update();save()}));$('bpm').oninput=()=>{update();save()};$('seconds').oninput=()=>{$('customSeconds').value=$('seconds').value;update();save()};
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{$('customSeconds').value=b.dataset.s;$('seconds').value=Math.min(60,+b.dataset.s);update();save()});
+$('bpmMinus').onclick=()=>{$('bpm').value=Math.max(20,get('bpm')-5);update();save()};$('bpmPlus').onclick=()=>{$('bpm').value=Math.min(240,get('bpm')+5);update();save()};
+document.querySelectorAll('[data-work]').forEach(b=>b.onclick=()=>{$('workSec').value=b.dataset.work;$('restSec').value=b.dataset.rest;save()});
+function flash(){if($('flash').checked){$('pulse').classList.add('on');setTimeout(()=>$('pulse').classList.remove('on'),130)}if($('vibration').checked&&navigator.vibrate)navigator.vibrate(45)}
+function sound(accent=false){let v=get('volume')/100;if(!ctx||v===0){flash();return}let t=$('tone').value,o=ctx.createOscillator(),g=ctx.createGain(),f=t==='bright'?(accent?1500:1100):t==='wood'?(accent?650:520):(accent?180:130);o.type=t==='wood'?'triangle':'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,ctx.currentTime);g.gain.exponentialRampToValueAtTime(Math.max(.001,v*(accent?.32:.23)),ctx.currentTime+.004);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+(t==='deep'?.16:.075));o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+(t==='deep'?.18:.09));flash()}
+function stop(message='정지됨'){running=false;clearTimeout(job);$('status').textContent=message;$('start').textContent='▶ 시작';$('phase').classList.add('hidden');$('phaseTime').classList.add('hidden');if(wake){wake.release().catch(()=>{});wake=null}}
+function scheduleBeat(){if(!running)return;let n=mode==='beat'?get('meter'):1; sound(mode==='beat'&&beat%n===0);beat++;$('status').textContent='재생 중';let ms=mode==='beat'?60000/get('bpm'):get('customSeconds')*1000;job=setTimeout(scheduleBeat,Math.max(20,ms))}
+function start(){if(running)return;try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();ctx.resume()}catch(e){$('status').textContent='오디오를 지원하지 않는 브라우저입니다.';return}running=true;save();$('start').textContent='▶ 재생 중';try{if('wakeLock'in navigator)navigator.wakeLock.request('screen').then(w=>wake=w).catch(()=>{})}catch(e){}
+ if(mode==='beat'||mode==='interval'){beat=0;let end=get('duration')?Date.now()+get('duration')*60000:0;function tick(){if(!running)return;if(end&&Date.now()>=end){stop('자동 종료');return}scheduleBeat()}tick()}
+ else if(mode==='workout'){cycle=0;workPhase(true)}
+ else{cycle=0;phaseIndex=0;breathPhase()}}
+function workPhase(isWork){if(!running)return;let total=$('sets').value==='무한'?Infinity:+$('sets').value;if(cycle>=total){stop('운동 세트 완료');return}let seconds=isWork?Math.max(1,get('workSec')):get('restSec');$('phase').classList.remove('hidden');$('phaseTime').classList.remove('hidden');$('phase').textContent=isWork?'운동 시작':'휴식';sound(true);let end=Date.now()+seconds*1000;function tick(){if(!running)return;let left=Math.max(0,Math.ceil((end-Date.now())/1000));$('phaseTime').textContent=left+'초';$('status').textContent=(cycle+1)+' / '+(total===Infinity?'∞':total)+' 세트';if(left<=0){if(isWork){if(get('restSec')>0)workPhase(false);else{cycle++;workPhase(true)}}else{cycle++;workPhase(true)}}else job=setTimeout(tick,200)}tick()}
+const phases=[['들이마시기','inhale'],['멈추기','hold'],['내쉬기','exhale'],['멈춤','pause']];
+function breathPhase(){if(!running)return;let max=$('breathCycles').value==='무한'?Infinity:+$('breathCycles').value;while(phaseIndex<4&&get(phases[phaseIndex][1])===0)phaseIndex++;if(phaseIndex>=4){phaseIndex=0;cycle++}if(cycle>=max){stop('호흡 훈련 완료');return}let [name,id]=phases[phaseIndex],sec=get(id);$('phase').classList.remove('hidden');$('phaseTime').classList.remove('hidden');$('phase').textContent=name;sound(true);let end=Date.now()+sec*1000;function tick(){if(!running)return;let left=Math.max(0,Math.ceil((end-Date.now())/1000));$('phaseTime').textContent=left+'초';$('status').textContent=(cycle+1)+' / '+(max===Infinity?'∞':max)+' 회';if(left<=0){phaseIndex++;breathPhase()}else job=setTimeout(tick,200)}tick()}
+$('start').onclick=start;$('stop').onclick=()=>stop();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&running&&'wakeLock'in navigator)navigator.wakeLock.request('screen').then(w=>wake=w).catch(()=>{})});
+restore();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
