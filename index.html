@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#142238"><meta name="description" content="박자, 시간간격, 운동, 호흡을 위한 간편 타이머">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" href="icons/icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>간편 리듬 트레이너</title>
 <style>
 :root{color-scheme:dark;--bg:#101827;--panel:#1b2940;--muted:#a9b7ca;--text:#f5f7fb;--accent:#52d6a1;--orange:#ffbd59}
@@ -91,5 +91,5 @@ function workPhase(isWork){if(!running)return;let total=$('sets').value==='무�
 const phases=[['들이마시기','inhale'],['멈추기','hold'],['내쉬기','exhale'],['멈춤','pause']];
 function breathPhase(){if(!running)return;let max=$('breathCycles').value==='무한'?Infinity:+$('breathCycles').value;while(phaseIndex<4&&get(phases[phaseIndex][1])===0)phaseIndex++;if(phaseIndex>=4){phaseIndex=0;cycle++}if(cycle>=max){stop('호흡 훈련 완료');return}let [name,id]=phases[phaseIndex],sec=get(id);$('phase').classList.remove('hidden');$('phaseTime').classList.remove('hidden');$('phase').textContent=name;sound(true);let end=Date.now()+sec*1000;function tick(){if(!running)return;let left=Math.max(0,Math.ceil((end-Date.now())/1000));$('phaseTime').textContent=left+'초';$('status').textContent=(cycle+1)+' / '+(max===Infinity?'∞':max)+' 회';if(left<=0){phaseIndex++;breathPhase()}else job=setTimeout(tick,200)}tick()}
 $('start').onclick=start;$('stop').onclick=()=>stop();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&running&&'wakeLock'in navigator)navigator.wakeLock.request('screen').then(w=>wake=w).catch(()=>{})});
-restore();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+restore();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{}));
 </script></body></html>
